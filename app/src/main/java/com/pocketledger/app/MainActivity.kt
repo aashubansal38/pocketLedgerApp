@@ -82,7 +82,8 @@ class MainActivity : Activity() {
                 view: WebView,
                 request: WebResourceRequest
             ): WebResourceResponse? {
-                return assetLoader.shouldInterceptRequest(request.url.toString())
+                // webkit 1.12+ takes the request Uri directly (String overload removed).
+                return assetLoader.shouldInterceptRequest(request.url)
                     ?: super.shouldInterceptRequest(view, request)
             }
 
