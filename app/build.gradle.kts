@@ -29,11 +29,27 @@ android {
         manifestPlaceholders += mapOf("oauthRedirectScheme" to oauthRedirectScheme)
     }
 
+    // Release signing for GitHub Releases distribution: CI decodes the repo's
+    // signing keystore from secrets and points POCKETLEDGER_KEYSTORE at it.
+    // Without that env (plain local builds) release stays unsigned.
+    signingConfigs {
+        val ksPath = System.getenv("POCKETLEDGER_KEYSTORE")
+        if (!ksPath.isNullOrBlank() && file(ksPath).exists()) {
+            create("release") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("POCKETLEDGER_STORE_PASSWORD")
+                keyAlias = System.getenv("POCKETLEDGER_KEY_ALIAS") ?: "pocketledger"
+                keyPassword = System.getenv("POCKETLEDGER_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // No obfuscation needed for a WebView shell; keeps release builds simple.
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), file("proguard-rules.pro"))
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 

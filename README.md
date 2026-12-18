@@ -84,6 +84,43 @@ Notes:
   plus a flush when the app goes to background; all of it only while the
   user is signed in and the toggle is on.
 
+## Ship updates (GitHub Releases)
+
+Release APKs are signed with a private keystore so users can update **over**
+an installed version without losing data. One-time setup:
+
+1. Generate a signing keystore once (or reuse `~/.android/debug.keystore`):
+
+   ```powershell
+   keytool -genkeypair -keystore ~\keystore\pocketledger-release.jks -alias pocketledger `
+     -keyalg RSA -keysize 2048 -validity 10000 -storepass <PASSWORD> -keypass <PASSWORD> `
+     -dname "CN=PocketLedger, O=PocketLedger, C=IN"
+   ```
+
+   **Back it up somewhere safe.** Losing it means no user can ever update —
+   they would have to uninstall (losing their data) and reinstall.
+
+2. In GitHub → repo → **Settings → Secrets and variables → Actions**, add:
+   - `RELEASE_KEYSTORE_BASE64` — base64 of the .jks file
+     (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keystore\pocketledger-release.jks"))`)
+   - `RELEASE_KEYSTORE_PASSWORD` — the store/key password
+
+3. Publish a version:
+
+   ```powershell
+   # bump versionCode + versionName in app/build.gradle.kts
+   # and APP_VERSION in app/src/main/assets/index.html
+   git commit -am "release v1.0.1"
+   git tag v1.0.1
+   git push origin main --follow-tags
+   ```
+
+   The **Publish GitHub Release** workflow builds a signed
+   `PocketLedger-<version>.apk` and attaches it to a new Release.
+   Share `https://github.com/<you>/<repo>/releases/latest` — that link always
+   points at the newest build. Installed APKs check `releases/latest` once a
+   day and offer to open it when a newer tag exists.
+
 ## Publish to Google Play
 
 1. Change `applicationId` in `app/build.gradle.kts` if you own a domain
