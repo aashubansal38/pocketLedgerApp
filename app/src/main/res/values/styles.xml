@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <!-- Matches the app's teal header so the status bar blends in. -->
+        <item name="android:statusBarColor">@color/brand_primary</item>
+        <item name="android:navigationBarColor">@color/brand_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- Splash / background behind the WebView. -->
+        <item name="android:windowBackground">@color/brand_primary</item>
+    </style>
+</resources>
