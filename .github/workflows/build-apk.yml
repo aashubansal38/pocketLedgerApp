@@ -11,7 +11,7 @@ jobs:
     env:
       # Release signing: CI decodes the keystore from repo secrets below.
       # When RELEASE_KEYSTORE_BASE64 is absent the release build stays unsigned.
-      POCKETLEDGER_KEYSTORE: ${{ runner.temp }}/release.jks
+      # (Keystore path is set per-step: the runner context is unavailable in job-level env.)
       POCKETLEDGER_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
       POCKETLEDGER_KEY_ALIAS: pocketledger
       POCKETLEDGER_KEY_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -41,6 +41,8 @@ jobs:
           fi
 
       - name: Build Debug APK + Release APK + Release AAB
+        env:
+          POCKETLEDGER_KEYSTORE: ${{ runner.temp }}/release.jks
         run: gradle --no-daemon assembleDebug assembleRelease bundleRelease
 
       - name: Upload Debug APK (install directly on phones)

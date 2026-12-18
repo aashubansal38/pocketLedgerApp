@@ -15,7 +15,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      POCKETLEDGER_KEYSTORE: ${{ runner.temp }}/release.jks
+      # (Keystore path is set per-step: the runner context is unavailable in job-level env.)
       POCKETLEDGER_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
       POCKETLEDGER_KEY_ALIAS: pocketledger
       POCKETLEDGER_KEY_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -45,6 +45,8 @@ jobs:
           printf '%s' "$KS_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
       - name: Build Signed Release APK
+        env:
+          POCKETLEDGER_KEYSTORE: ${{ runner.temp }}/release.jks
         run: gradle --no-daemon assembleRelease
 
       - name: Stage APK named by tag
