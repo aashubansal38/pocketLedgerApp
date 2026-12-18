@@ -37,9 +37,9 @@ android {
         if (!ksPath.isNullOrBlank() && file(ksPath).exists()) {
             create("release") {
                 storeFile = file(ksPath)
-                storePassword = System.getenv("POCKETLEDGER_STORE_PASSWORD")
-                keyAlias = System.getenv("POCKETLEDGER_KEY_ALIAS") ?: "pocketledger"
-                keyPassword = System.getenv("POCKETLEDGER_KEY_PASSWORD")
+                storePassword = System.getenv("POCKETLEDGER_STORE_PASSWORD")?.trim()
+                keyAlias = System.getenv("POCKETLEDGER_KEY_ALIAS")?.trim() ?: "pocketledger"
+                keyPassword = System.getenv("POCKETLEDGER_KEY_PASSWORD")?.trim()
             }
         }
     }
